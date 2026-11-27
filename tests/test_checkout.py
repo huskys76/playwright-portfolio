@@ -4,7 +4,7 @@ from playwright.sync_api import Page, expect
 from pages.inventory_page import InventoryPage
 from pages.cart_page import CartPage
 from pages.checkout_page import CheckoutPage
-
+from data.users import CUSTOMER
 
 @pytest.fixture
 def checkout_page(page: Page, inventory_page: InventoryPage) -> CheckoutPage:
@@ -16,11 +16,11 @@ def checkout_page(page: Page, inventory_page: InventoryPage) -> CheckoutPage:
 
 @pytest.mark.smoke
 def test_pelny_zakup(page: Page, checkout_page: CheckoutPage):
-    checkout_page.fill_form("Jan", "Kowalski", "10-100")
-    expect(page).to_have_url("https://www.saucedemo.com/checkout-step-two.html")
+    checkout_page.fill_form(**CUSTOMER)
+    expect(page).to_have_url("/checkout-step-two.html")
 
     checkout_page.finish_button.click()
-    expect(page).to_have_url("https://www.saucedemo.com/checkout-complete.html")
+    expect(page).to_have_url("/checkout-complete.html")
     expect(checkout_page.complete_header).to_have_text("Thank you for your order!")
 
 
@@ -39,12 +39,12 @@ def test_walidacja_formularza(
     checkout_page.fill_form(imie, nazwisko, kod)
 
     expect(checkout_page.error_message).to_contain_text(oczekiwany_blad)
-    expect(page).to_have_url("https://www.saucedemo.com/checkout-step-one.html")
+    expect(page).to_have_url("/checkout-step-one.html")
 
 
 @pytest.mark.regression
 def test_suma_w_podsumowaniu(checkout_page: CheckoutPage):
-    checkout_page.fill_form("Jan", "Kowalski", "10-100")
+    checkout_page.fill_form(**CUSTOMER)
 
     suma = checkout_page.get_subtotal() + checkout_page.get_tax()
     assert round(suma, 2) == checkout_page.get_total()

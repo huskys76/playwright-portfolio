@@ -1,6 +1,7 @@
 import pytest
 from playwright.sync_api import Page, expect
 
+from data.users import STANDARD_USER, LOCKED_USER
 from pages.login_page import LoginPage
 from pages.inventory_page import InventoryPage
 
@@ -11,9 +12,9 @@ def test_poprawne_logowanie(page: Page):
     inventory_page = InventoryPage(page)
 
     login_page.open()
-    login_page.login("standard_user", "secret_sauce")
+    login_page.login(**STANDARD_USER)
 
-    expect(page).to_have_url("https://www.saucedemo.com/inventory.html")
+    expect(page).to_have_url("/inventory.html")
     expect(inventory_page.title).to_have_text("Products")
 
 
@@ -21,10 +22,10 @@ def test_poprawne_logowanie(page: Page):
 @pytest.mark.parametrize(
     "username, password, oczekiwany_blad",
     [
-        ("standard_user", "zle_haslo", "Username and password do not match"),
-        ("", "secret_sauce", "Username is required"),
-        ("standard_user", "", "Password is required"),
-        ("locked_out_user", "secret_sauce", "locked out"),
+        (STANDARD_USER["username"], "zle_haslo", "Username and password do not match"),
+        ("", STANDARD_USER["password"], "Username is required"),
+        (STANDARD_USER["username"], "", "Password is required"),
+        (LOCKED_USER["username"], LOCKED_USER["password"], "locked out"),
     ],
 )
 def test_logowanie_negatywne(page: Page, username, password, oczekiwany_blad):
@@ -34,4 +35,4 @@ def test_logowanie_negatywne(page: Page, username, password, oczekiwany_blad):
     login_page.login(username, password)
 
     expect(login_page.error_message).to_contain_text(oczekiwany_blad)
-    expect(page).to_have_url("https://www.saucedemo.com/")
+    expect(page).to_have_url("/")

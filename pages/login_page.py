@@ -2,8 +2,6 @@ from playwright.sync_api import Page
 
 
 class LoginPage:
-    URL = "https://www.saucedemo.com"
-
     def __init__(self, page: Page):
         self.page = page
         self.username_input = page.locator("#user-name")
@@ -12,7 +10,7 @@ class LoginPage:
         self.error_message = page.locator("[data-test='error']")
 
     def open(self):
-        self.page.goto(self.URL)
+        self.page.goto("/")
 
     def login(self, username: str, password: str):
         self.username_input.fill(username)

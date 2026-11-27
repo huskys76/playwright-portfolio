@@ -12,7 +12,7 @@ def test_produkt_widoczny_w_koszyku(page: Page, inventory_page: InventoryPage):
     inventory_page.cart_link.click()
 
     cart_page = CartPage(page)
-    expect(page).to_have_url("https://www.saucedemo.com/cart.html")
+    expect(page).to_have_url("/cart.html")
     expect(cart_page.items).to_have_count(1)
     expect(cart_page.item_names).to_have_text(nazwa)
 
@@ -33,4 +33,4 @@ def test_kontynuuj_zakupy(page: Page, inventory_page: InventoryPage):
 
     cart_page = CartPage(page)
     cart_page.continue_shopping_button.click()
-    expect(page).to_have_url("https://www.saucedemo.com/inventory.html")
+    expect(page).to_have_url("/inventory.html")
